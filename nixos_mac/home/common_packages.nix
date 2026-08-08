@@ -22,6 +22,7 @@ with pkgs; [
   luajitPackages.fzf-lua
 
   # productivity
+  ansible
   btop
   tmux
   fish

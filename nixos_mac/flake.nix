@@ -7,6 +7,7 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    herdr.url = "github:ogulcancelik/herdr";
   };
 
   outputs = { self, nixpkgs, home-manager, ... } @ inputs:
@@ -33,7 +34,7 @@
       homeConfigurations.${username} = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
         extraSpecialArgs = {
-          inherit username homeDirectory stateVersion;
+          inherit inputs username homeDirectory stateVersion;
         };
 
         # Specify the path to your home configuration here
