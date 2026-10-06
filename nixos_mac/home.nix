@@ -9,6 +9,7 @@
 {
   imports = [
     ./home/alacritty.nix
+    ./home/ai_tools.nix
     ./home/fish.nix
     ./home/git.nix
     ./home/nvim.nix

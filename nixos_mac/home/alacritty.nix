@@ -12,7 +12,9 @@ in
 
     settings = {
       font.size = 16.0;
-      terminal.shell.program = "${herdr}/bin/herdr";
+      terminal.shell = {
+        program = "${pkgs.fish}/bin/fish";
+      };
     };
   };
 

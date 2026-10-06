@@ -1,9 +1,5 @@
 { pkgs }:
 
-let
-  inherit (pkgs) lib stdenv;
-in
-
 with pkgs; [
   # archives
   zip
@@ -15,7 +11,6 @@ with pkgs; [
   eza
   fzf
   curl
-  codex
   ripgrep
   gnumake
   nixpkgs-fmt
@@ -54,6 +49,4 @@ with pkgs; [
 
   # cloud
   google-cloud-sdk
-] ++ lib.optionals (!stdenv.hostPlatform.isAarch64 || !stdenv.hostPlatform.isDarwin) [
-  # idea-oss currently pulls a JetBrains JDK that is unsupported on aarch64-darwin.
 ]
