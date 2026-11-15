@@ -8,6 +8,7 @@ with pkgs; [
 
   # utils
   jq
+  gh
   eza
   fzf
   curl
@@ -19,8 +20,6 @@ with pkgs; [
   # productivity
   ansible
   btop
-  tmux
-  fish
   ghq
   peco
   tree-sitter
@@ -36,6 +35,7 @@ with pkgs; [
   clippy
   rust-analyzer
   nodejs
+  uv
 
   # IDEs
   zed-editor

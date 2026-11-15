@@ -12,7 +12,7 @@
 
   outputs = { self, nixpkgs, home-manager, ... } @ inputs:
     let
-      system = "aarch64-darwin"; # or "x86_64-darwin" for Intel Macs
+      system = "aarch64-darwin";
       username = "rajobraihan";
       homeDirectory = "/Users/${username}";
       stateVersion = "26.05";
@@ -28,6 +28,9 @@
       };
 
       commonPackages = import ./home/common_packages.nix { inherit pkgs; };
+      source = lib.cleanSource ./.;
+      lib = nixpkgs.lib;
+      shellScripts = [ "install.sh" "setup-shell.sh" ];
 
     in
     {
@@ -43,45 +46,60 @@
         ];
       };
 
-      # This makes the home-manager package available through the flake
       packages.${system}.default = home-manager.packages.${system}.default;
+      formatter.${system} = pkgs.writeShellApplication {
+        name = "format-nixos-mac";
+        runtimeInputs = [ pkgs.nixpkgs-fmt ];
+        text = ''
+          if [ "$#" -eq 0 ]; then
+            set -- .
+          fi
+          exec nixpkgs-fmt "$@"
+        '';
+      };
+
+      checks.${system} = {
+        activation = self.homeConfigurations.${username}.activationPackage;
+        formatting = pkgs.runCommand "nixos-mac-formatting"
+          {
+            nativeBuildInputs = [ pkgs.nixpkgs-fmt ];
+          } ''
+          nixpkgs-fmt --check ${source}/*.nix ${source}/home/*.nix
+          touch "$out"
+        '';
+        shellcheck = pkgs.runCommand "nixos-mac-shellcheck"
+          {
+            nativeBuildInputs = [ pkgs.shellcheck ];
+          } ''
+          shellcheck ${lib.concatMapStringsSep " " (script: "${source}/${script}") shellScripts}
+          touch "$out"
+        '';
+        scripts = pkgs.runCommand "nixos-mac-script-tests"
+          {
+            nativeBuildInputs = [ pkgs.bash pkgs.python3 ];
+          } ''
+          python3 ${source}/tests/test_scripts.py
+          touch "$out"
+        '';
+      };
 
       # For `nix run`
       apps.${system}.default = {
         type = "app";
         program = "${self.homeConfigurations.${username}.activationPackage}/activate";
+        meta.description = "Activate the macOS Home Manager configuration";
       };
 
       # For development environment
       devShells.${system}.default = pkgs.mkShell {
-        buildInputs = commonPackages ++ (with pkgs; [
+        packages = lib.unique (commonPackages ++ (with pkgs; [
           git
-          perl
           findutils
           gnused
           coreutils
-          nixpkgs-fmt
           nixd
-        ]);
-
-        # Set up the environment
-        shellHook = ''
-          # Add Nix profile binaries to PATH
-          export PATH=$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH
-
-          # Ensure fish is in /etc/shells
-          if ! grep -q "${pkgs.fish}/bin/fish" /etc/shells; then
-            echo "${pkgs.fish}/bin/fish" | sudo tee -a /etc/shells
-          fi
-
-          # Set default shell to fish if not already set
-          if [ "$SHELL" != "${pkgs.fish}/bin/fish" ]; then
-            chsh -s ${pkgs.fish}/bin/fish
-          fi
-        '';
+          shellcheck
+        ]));
       };
-
-      # Legacy output for compatibility
-      defaultPackage.${system} = self.homeConfigurations.${username}.activationPackage;
     };
 }

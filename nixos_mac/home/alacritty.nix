@@ -1,11 +1,5 @@
-{ pkgs
-, inputs
-, ...
-}:
+{ pkgs, ... }:
 
-let
-  herdr = inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default;
-in
 {
   programs.alacritty = {
     enable = true;

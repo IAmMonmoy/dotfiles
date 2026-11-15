@@ -1,32 +1,11 @@
 { pkgs
 , ...
 }: {
-  # Ensure all required packages are installed
-  home.packages = with pkgs; [
-    fish
-    gh
-    peco
-    perl # Required for peco directory changing
-    findutils # For find command
-    gnused # For sed in fish history
-    coreutils # For sort and other core utilities
-  ];
-
   # Configure Fish shell
   programs.fish = {
     enable = true;
 
-    # Set Fish as the default shell
     shellInit = ''
-      # Set the shell to the Fish from Nix store
-      set -gx SHELL ${pkgs.fish}/bin/fish
-
-      # Only set as default shell if not already set and we're in an interactive session
-      if status is-interactive && ! string match -q "*${pkgs.fish}/bin/fish" (cat /etc/shells 2>/dev/null || true)
-        echo ${pkgs.fish}/bin/fish | sudo tee -a /etc/shells >/dev/null
-        chsh -s ${pkgs.fish}/bin/fish
-      end
-
       # Ensure Nix and Home Manager packages are available in every Fish shell.
       for profile_bin in \
         $HOME/.nix-profile/bin \
@@ -45,7 +24,6 @@
     '';
 
     interactiveShellInit = ''
-      set -gx SHELL ${pkgs.fish}/bin/fish
       set fish_greeting
     '';
 
@@ -71,14 +49,15 @@
       '';
 
       _peco_change_directory = ''
-        if [ (count $argv) ]
-          ${pkgs.peco}/bin/peco --layout=bottom-up --query "$argv " | ${pkgs.perl}/bin/perl -pe 's/([ ()])/\\\\$1/g' | read foo
-        else
-          ${pkgs.peco}/bin/peco --layout=bottom-up | ${pkgs.perl}/bin/perl -pe 's/([ ()])/\\\\$1/g' | read foo
+        set -l peco_flags --layout=bottom-up
+        if test (count $argv) -gt 0
+          set -a peco_flags --query (string join ' ' -- $argv)
         end
+        set -l directory
+        ${pkgs.peco}/bin/peco $peco_flags | read -l directory
 
-        if [ $foo ]
-          builtin cd $foo
+        if test -n "$directory"
+          builtin cd -- "$directory"
           commandline -r ""
           commandline -f repaint
         else
@@ -91,7 +70,7 @@
           echo $HOME/.config
           ${pkgs.ghq}/bin/ghq list -p
           ${pkgs.findutils}/bin/find . -maxdepth 1 -type d -not -name '.*' -exec echo {}/ \;
-        end | ${pkgs.gnused}/bin/sed -e 's/\/$//' | ${pkgs.coreutils}/bin/awk '!a[$0]++' | _peco_change_directory $argv
+        end | ${pkgs.gnused}/bin/sed -e 's/\/$//' | ${pkgs.gawk}/bin/awk '!a[$0]++' | _peco_change_directory $argv
       '';
 
       peco_select_history = ''
@@ -125,13 +104,8 @@
     ];
   };
 
-  # If macOS still launches zsh, hand off to fish for interactive sessions.
+  # Keep zsh available as a fallback without replacing it during startup.
   programs.zsh = {
     enable = true;
-    initContent = ''
-      if [[ -o interactive ]] && command -v fish >/dev/null 2>&1; then
-        exec fish
-      fi
-    '';
   };
 }

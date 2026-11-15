@@ -6,7 +6,6 @@ with ps; [
   langchain-openai
   openai
   pip
-  uv
   numpy
   pandas
 ]

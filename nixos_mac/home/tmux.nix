@@ -1,8 +1,6 @@
 { pkgs
 , ...
 }: {
-  home.packages = [ pkgs.gh ];
-
   programs.tmux = {
     enable = true;
     terminal = "screen-256color";

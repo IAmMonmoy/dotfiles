@@ -9,7 +9,6 @@
 {
   imports = [
     ./home/alacritty.nix
-    ./home/ai_tools.nix
     ./home/fish.nix
     ./home/git.nix
     ./home/nvim.nix
@@ -20,6 +19,7 @@
 
   home = {
     inherit username homeDirectory stateVersion;
+    sessionPath = [ "$HOME/.local/bin" ];
 
     packages = (import ./home/common_packages.nix { inherit pkgs; }) ++ [
       inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
