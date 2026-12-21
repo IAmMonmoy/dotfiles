@@ -7,20 +7,26 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    herdr.url = "github:ogulcancelik/herdr";
   };
 
-  outputs = { self, nixpkgs, home-manager, ... } @ inputs:
+  outputs = { self, nixpkgs, home-manager }:
     let
       system = "aarch64-darwin";
       username = "rajobraihan";
       homeDirectory = "/Users/${username}";
       stateVersion = "26.05";
 
+      lib = nixpkgs.lib;
+
       pkgs = import nixpkgs {
         inherit system;
+        overlays = [ (import ./pkgs/overlays.nix) ];
         config = {
-          allowUnfree = true;
+          allowUnfreePredicate = pkg:
+            builtins.elem (lib.getName pkg) [
+              "pycharm"
+              "vscode"
+            ];
           problems.handlers = {
             jetbrains-jdk.broken = "warn";
           };
@@ -29,7 +35,6 @@
 
       commonPackages = import ./home/common_packages.nix { inherit pkgs; };
       source = lib.cleanSource ./.;
-      lib = nixpkgs.lib;
       shellScripts = [ "install.sh" "setup-shell.sh" ];
 
     in
@@ -37,7 +42,7 @@
       homeConfigurations.${username} = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
         extraSpecialArgs = {
-          inherit inputs username homeDirectory stateVersion;
+          inherit username homeDirectory stateVersion;
         };
 
         # Specify the path to your home configuration here
@@ -64,7 +69,7 @@
           {
             nativeBuildInputs = [ pkgs.nixpkgs-fmt ];
           } ''
-          nixpkgs-fmt --check ${source}/*.nix ${source}/home/*.nix
+          nixpkgs-fmt --check ${source}/*.nix ${source}/home/*.nix ${source}/pkgs/*.nix
           touch "$out"
         '';
         shellcheck = pkgs.runCommand "nixos-mac-shellcheck"

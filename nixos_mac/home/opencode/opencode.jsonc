@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "vercel/alibaba/qwen3.5-flash",
+  "websearch": {
+    "provider": "random"
+  },
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "vercel",
+      "effect": "allow"
+    }
+  ],
+  "agents": {
+    "build": {
+      "model": "vercel/deepseek/deepseek-v4.1-flash-1214"
+    },
+    "plan": {
+      "model": "vercel/moonshotai/kimi-k3.1-pro"
+    }
+  }
+}

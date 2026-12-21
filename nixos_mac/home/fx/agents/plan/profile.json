@@ -1,0 +1,15 @@
+{
+  "description": "Plans changes read-only using OpenCode's plan model",
+  "tools": [
+    "read_file",
+    "glob_files",
+    "grep_files",
+    "web_search",
+    "web_fetch",
+    "ask_user_question",
+    "read_tool_result"
+  ],
+  "mcp_servers": [],
+  "model": "moonshotai/kimi-k3.1-pro",
+  "prompt": "append"
+}

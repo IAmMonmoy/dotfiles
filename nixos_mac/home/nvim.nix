@@ -7,48 +7,31 @@
     package = pkgs.neovim-unwrapped;
     withPython3 = false;
     withRuby = false;
-
+    # Tools LazyVim, Tree-sitter, Telescope, and Mason rely on at runtime.
     extraPackages = with pkgs; [
-      fd
       clang
-      nodejs
-      python3
+      curl
+      fd
+      git
+      ripgrep
       tree-sitter
     ];
-
+    # Home Manager generates nvim/init.lua from initLua (plus the provider
+    # stubs from withPython3/withRuby), so the LazyVim bootstrap lives here.
     initLua = ''
-      -- Make the Nix-pinned manager available before Neovim loads start packages.
-      vim.opt.rtp:prepend("${pkgs.vimPlugins.lazy-nvim}")
-      vim.g.mapleader = " "
-      vim.g.maplocalleader = "\\"
-
-      local lockfile = vim.fn.stdpath("state") .. "/lazy-lock.json"
-      vim.fn.mkdir(vim.fn.stdpath("state"), "p")
-      local pinned = vim.fn.readfile("${./lazy-lock.json}")
-      vim.fn.writefile(pinned, lockfile)
-      local spec = {
-        { "LazyVim/LazyVim", import = "lazyvim.plugins" },
-        { import = "lazyvim.plugins.extras.lang.java" },
-        { import = "lazyvim.plugins.extras.lang.go" },
-        { "catppuccin/nvim", name = "catppuccin", priority = 1000 },
-        { "LazyVim/LazyVim", opts = { colorscheme = "catppuccin-mocha" } },
-      }
-      -- Keep plugin commits fixed even if :Lazy update is run accidentally.
-      -- The explicit update mode writes a new lockfile for review in this repo.
-      if vim.env.NVIM_UPDATE_PLUGINS ~= "1" then
-        for name, pin in pairs(vim.json.decode(table.concat(pinned, "\n"))) do
-          spec[#spec + 1] = { name, optional = true, commit = pin.commit }
-        end
-      end
-
-      require("lazy").setup({
-        spec = spec,
-        -- Lazy needs a writable lockfile; never write into the Nix store.
-        lockfile = lockfile,
-        checker = { enabled = false },
-        change_detection = { notify = false },
-        rocks = { enabled = false },
-      })
+      -- bootstrap LazyVim; see lua/config/lazy.lua
+      require("config.lazy")
     '';
+  };
+
+  # Linked file-by-file (not as a whole directory) so that ~/.config/nvim
+  # stays a real directory and lazy.nvim can write lazy-lock.json into it.
+  xdg.configFile = {
+    "nvim/lua/config/lazy.lua".source = ./nvim/lua/config/lazy.lua;
+    "nvim/lua/config/options.lua".source = ./nvim/lua/config/options.lua;
+    "nvim/lua/config/keymaps.lua".source = ./nvim/lua/config/keymaps.lua;
+    "nvim/lua/config/autocmds.lua".source = ./nvim/lua/config/autocmds.lua;
+    "nvim/lua/plugins/example.lua".source = ./nvim/lua/plugins/example.lua;
+    "nvim/stylua.toml".source = ./nvim/stylua.toml;
   };
 }

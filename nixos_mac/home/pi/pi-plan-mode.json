@@ -1,0 +1,7 @@
+{
+  "autoSwitchModel": true,
+  "planModel": {
+    "provider": "vercel-ai-gateway",
+    "modelId": "moonshotai/kimi-k3.1-pro"
+  }
+}

@@ -15,14 +15,18 @@ with pkgs; [
   ripgrep
   gnumake
   nixpkgs-fmt
-  luajitPackages.fzf-lua
 
   # productivity
   ansible
   btop
   ghq
+  lazygit
   peco
-  tree-sitter
+
+  # AI tools
+  codex
+  herdr
+  pi-coding-agent
 
   # languages
   clang
@@ -40,12 +44,7 @@ with pkgs; [
   # IDEs
   zed-editor
   vscode
-  jetbrains.pycharm
-
-  # nvim
-  luajit
-  luarocks
-  lazygit
+  pycharm
 
   # cloud
   google-cloud-sdk

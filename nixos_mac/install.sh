@@ -23,7 +23,7 @@ fi
 # Enable flakes for these commands without rewriting the user's nix.conf.
 NIX=(nix --extra-experimental-features "nix-command flakes")
 USERNAME="$(id -un)"
-CONFIGURED_USERNAME="$("${NIX[@]}" eval --raw --no-write-lock-file \
+CONFIGURED_USERNAME="$("${NIX[@]}" eval --raw --locked \
     .#homeConfigurations --apply 'configs: builtins.head (builtins.attrNames configs)')"
 
 if [[ "$USERNAME" != "$CONFIGURED_USERNAME" ]]; then
@@ -33,7 +33,7 @@ if [[ "$USERNAME" != "$CONFIGURED_USERNAME" ]]; then
 fi
 
 echo "Building Home Manager configuration for $USERNAME..."
-ACTIVATION_PACKAGE="$("${NIX[@]}" build --no-link --print-out-paths --no-write-lock-file \
+ACTIVATION_PACKAGE="$("${NIX[@]}" build --no-link --print-out-paths --locked \
     ".#homeConfigurations.${USERNAME}.activationPackage")"
 
 echo "Activating the configuration..."

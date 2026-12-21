@@ -82,6 +82,7 @@ override.nix
 *.bak
 *.backup
 *~.nix
+/pi-session-*.html
 
 # Local development
 .direnv/

@@ -1,5 +1,4 @@
 { pkgs
-, inputs
 , username
 , homeDirectory
 , stateVersion
@@ -12,6 +11,9 @@
     ./home/fish.nix
     ./home/git.nix
     ./home/nvim.nix
+    ./home/opencode.nix
+    ./home/pi.nix
+    ./home/fx.nix
     ./home/tmux.nix
     ./home/python.nix
     ./home/java.nix
@@ -21,9 +23,7 @@
     inherit username homeDirectory stateVersion;
     sessionPath = [ "$HOME/.local/bin" ];
 
-    packages = (import ./home/common_packages.nix { inherit pkgs; }) ++ [
-      inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
-    ];
+    packages = import ./home/common_packages.nix { inherit pkgs; };
   };
 
   programs.man.generateCaches = false;

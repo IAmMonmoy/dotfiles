@@ -102,10 +102,16 @@ class ScriptTests(unittest.TestCase):
     def test_install_builds_named_activation_from_script_directory(self):
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stdout)
+        evaluation = [call for call in self.calls("nix") if "eval" in call[1]]
+        self.assertEqual(len(evaluation), 1)
+        self.assertIn(".#homeConfigurations", evaluation[0][1])
+        self.assertIn("--locked", evaluation[0][1])
+        self.assertNotIn("--no-write-lock-file", evaluation[0][1])
         build = [call for call in self.calls("nix") if "build" in call[1]]
         self.assertEqual(len(build), 1)
         self.assertIn(".#homeConfigurations.testuser.activationPackage", build[0][1])
-        self.assertIn("--no-write-lock-file", build[0][1])
+        self.assertIn("--locked", build[0][1])
+        self.assertNotIn("--no-write-lock-file", build[0][1])
         self.assertIn("--no-link", build[0][1])
         self.assertEqual(build[0][2], str(ROOT))
         self.assertEqual(len(self.calls("activate")), 1)

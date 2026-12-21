@@ -1,0 +1,4 @@
+{
+  "description": "Implements changes using OpenCode's build model",
+  "model": "deepseek/deepseek-v4.1-flash-1214"
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultProvider": "vercel-ai-gateway",
+  "defaultModel": "deepseek/deepseek-v4.1-flash-1214",
+  "enabledModels": [
+    "vercel-ai-gateway/**"
+  ],
+  "packages": [
+    "npm:pi-web-access@0.49.0",
+    "npm:pi-plan-mode-autoswitch@0.2.6"
+  ]
+}

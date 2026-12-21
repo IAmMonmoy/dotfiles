@@ -21,6 +21,16 @@
       # Let Cargo's linker find libiconv when using Nix-provided clang on macOS.
       set -gx LIBRARY_PATH ${pkgs.libiconv}/lib $LIBRARY_PATH
       set -gx CPATH ${pkgs.libiconv}/include $CPATH
+
+      # OpenCode's Tavily and Exa web search providers read TAVILY_API_KEY
+      # and EXA_API_KEY. Reuse the existing *_SEARCH_KEY secrets without
+      # storing another copy (Pi reads the *_SEARCH_KEY names directly).
+      if set -q TAVILY_SEARCH_KEY; and not set -q TAVILY_API_KEY
+        set -gx TAVILY_API_KEY $TAVILY_SEARCH_KEY
+      end
+      if set -q EXA_SEARCH_KEY; and not set -q EXA_API_KEY
+        set -gx EXA_API_KEY $EXA_SEARCH_KEY
+      end
     '';
 
     interactiveShellInit = ''

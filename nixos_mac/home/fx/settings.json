@@ -1,0 +1,9 @@
+{
+  "$schema": "https://fx.sh/schemas/settings.json",
+  "provider": "gateway",
+  "models": {
+    "gateway": "deepseek/deepseek-v4.1-flash-1214"
+  },
+  "permission_mode": "auto",
+  "auto_upgrade": false
+}

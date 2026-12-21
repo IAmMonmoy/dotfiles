@@ -1,0 +1,8 @@
+{
+  "searchRouting": {
+    "providers": ["exa", "tavily"],
+    "fallbackOn": ["transient", "quota", "network", "invalid-response"]
+  },
+  "exaApiKey": "$EXA_SEARCH_KEY",
+  "tavilyApiKey": "$TAVILY_SEARCH_KEY"
+}
