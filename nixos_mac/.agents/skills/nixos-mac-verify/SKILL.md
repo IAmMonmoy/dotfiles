@@ -2,153 +2,98 @@
 name: nixos-mac-verify
 description: >-
   Validate, build, activate, and verify changes to the nixos_mac standalone Home
-  Manager configuration on Apple Silicon macOS, end to end. Use after every
-  change to this flake or its home modules.
+  Manager configuration on Apple Silicon macOS. Use after configuration,
+  dependency, or script changes to this flake or its home modules.
 ---
 
-# nixos_mac: run, install, and verify
+# Verify nixos_mac
 
-## Scope and platform
+Run every command from the `nixos_mac/` flake root. These instructions supplement
+`AGENTS.md`; preserve existing work and never stage files for Nix evaluation.
 
-- Apple Silicon macOS (`aarch64-darwin`) only. This is **standalone Home
-  Manager**, not nix-darwin. `configuration.nix` is an unused reference example.
-- Run every command from the `nixos_mac/` directory (the flake root).
-- Neovim intentionally uses the user-approved LazyVim starter with
-  runtime-managed plugins. Keep update checks manual and do not add another
-  plugin manager or automatic plugin upgrades without an explicit request.
-- Never increase `home.stateVersion` as part of a routine upgrade.
-- Keep installation, shell startup, and activation free of automatic package
-  upgrades and unexpected privileged system changes.
+## Build and check
 
-## Flake reference rules
+Use `path:.` so untracked files are included. For ordinary builds with tracked
+files, use `--locked`; omit it only when intentionally updating `flake.lock`.
 
-- New untracked files are invisible to the Git-backed `.` flake. Evaluate with
-  `path:.` instead, and do **not** stage files merely to make evaluation succeed:
-
-  ```bash
-  nix flake check path:. --no-write-lock-file --print-build-logs
-  ```
-
-- Use `--locked` for ordinary builds and checks once files are tracked; omit it
-  only when intentionally updating `flake.lock`.
-- `nix develop` opens the dev shell without changing the login shell or
-  `/etc/shells`.
-
-## Verify after every change
-
-After any configuration, dependency, or script change, run the full end-to-end
-verification, activating only after the checks pass:
+Run the formatter and flake check:
 
 ```bash
 nix run path:.#formatter.aarch64-darwin -- .
 nix flake check path:. --no-write-lock-file --print-build-logs
+```
+
+`nix flake check` may report zero checks without building the derivation checks.
+Explicitly build all four:
+
+```bash
+nix build path:.#checks.aarch64-darwin.activation \
+  path:.#checks.aarch64-darwin.formatting \
+  path:.#checks.aarch64-darwin.shellcheck \
+  path:.#checks.aarch64-darwin.scripts \
+  --no-link --print-out-paths
+```
+
+The checks cover:
+
+- `activation`: the complete `homeConfigurations.rajobraihan` activation package;
+  building it does not activate anything.
+- `formatting`: `nixpkgs-fmt --check` over the Nix sources.
+- `shellcheck`: ShellCheck over `install.sh` and `setup-shell.sh`.
+- `scripts`: the mocked installer/setup tests in `tests/test_scripts.py`.
+
+## Activate and verify
+
+Only after every check passes:
+
+```bash
 home-manager switch --flake path:.#rajobraihan
 git diff --check
 ```
 
-What the full check covers (`flake.nix` checks):
+Activation is the final end-to-end check. Afterward, confirm that
+`home-manager generations` shows the new generation. Smoke-test affected runtime
+behavior when practical, especially LazyVim startup after changing
+`home/nvim.nix`; use isolated temporary XDG directories for bootstrap tests so
+real Neovim state is untouched.
 
-- `activation`: builds the complete `homeConfigurations.rajobraihan` activation
-  package. It is large (includes IDEs and dev tools) but nothing is activated.
-- `formatting`: `nixpkgs-fmt --check` over `*.nix` at the root and in `home/`.
-- `shellcheck`: ShellCheck over `install.sh` and `setup-shell.sh`.
-- `scripts`: `tests/test_scripts.py`, mocked installer/setup tests.
+Activation requires the `nix-command flakes` experimental features unless they
+are enabled in `nix.conf`; pass
+`--extra-experimental-features "nix-command flakes"` when needed.
 
-`home-manager switch` then activates the checked configuration, completing the
-end-to-end verification. If formatting or flake checks fail, do not activate.
+## Explicit operational tasks
 
-Additional verification guidance:
-
-- Smoke-test affected runtime behavior when practical, especially LazyVim
-  startup after touching `home/nvim.nix`. Use isolated temporary XDG directories
-  for bootstrap checks so the user's real Neovim state is not modified.
-- For documentation-only changes, review the diff and command accuracy; a full
-  configuration rebuild is not required.
-- Report what passed, what was not tested, and any blockers. Evaluation alone
-  does not prove a successful build or activation.
-
-## Update and upgrade review
-
-After every change, review whether related packages, flake inputs, or CI
-actions should be updated, and state an upgrade recommendation (or that none is
-needed) in the final response. Do not silently refresh dependencies or rewrite
-lockfiles just because a file changed.
-
-When an update is requested:
+Use the standalone installer or default app only when requested:
 
 ```bash
-# Targeted single-input update (preferred when only nixpkgs needs moving)
-nix flake update nixpkgs --flake path:.
-
-# Explicit full dependency refresh
-nix flake update --flake path:.
-```
-
-Then review the `flake.lock` diff and run the full end-to-end verification above,
-including activation, only after the checks pass.
-
-## Home Manager activation
-
-Activation runs end to end as the final verification step after the formatting
-and flake checks pass:
-
-```bash
-home-manager switch --flake path:.#rajobraihan
-```
-
-Use the standalone installer or the flake's default app only when explicitly
-requested:
-
-```bash
-# Option 1: explicit build + activation (also works for later rebuilds)
+# Build the locked activation package, then activate exactly that build.
 bash install.sh
 
-# Option 2: the flake's default app runs the activation package
+# Run the flake's activation app.
 nix run path:.# --extra-experimental-features "nix-command flakes"
 ```
 
-- `install.sh` works from any directory: it rejects Intel/Rosetta and username
-  mismatches, builds the locked activation package, then activates exactly that
-  build. It does not install Nix, rewrite `nix.conf`, or change the login shell.
-- Activation requires `nix-command flakes` experimental features unless enabled
-  in `nix.conf` (`--extra-experimental-features "nix-command flakes"`).
+`install.sh` works from any directory, rejects unsupported systems and username
+mismatches, and does not install Nix, rewrite `nix.conf`, or change the login
+shell. `nix develop` likewise does not change the login shell or `/etc/shells`.
 
-## Login shell (separate, explicit user action)
-
-Do not automatically change the login shell, edit `/etc/shells`, or run
-`setup-shell.sh`. Only when the user explicitly asks:
+Change the login shell only when explicitly requested:
 
 ```bash
 bash setup-shell.sh
 ```
 
-It registers `$HOME/.nix-profile/bin/fish` in `/etc/shells` and runs `chsh` if
-needed; it may request a password. The profile path stays stable across
-package upgrades.
+This registers `$HOME/.nix-profile/bin/fish` in `/etc/shells` and runs `chsh` if
+needed; it may request a password. The profile path is stable across upgrades.
 
-## Permissions and blockers
-
-- If macOS blocks app updates or activation, stop and report the permission
-  requirement. Prefer activation from a local graphical terminal with App
-  Management access.
-- Never bypass permission checks, Gatekeeper, or enable Full Disk Access over SSH.
-- Alacritty and Zed are built by Nix and are only ad-hoc signed; do not work
-  around Gatekeeper rejection automatically.
-
-## Rollback
+To roll back:
 
 ```bash
 home-manager generations
 home-manager switch --rollback
-# or activate a specific generation explicitly:
+# Or activate a specific generation:
 /nix/store/<generation-path>/activate
 ```
 
-Unmanaged Neovim state (e.g. `~/.local/share/nvim`) is outside Home Manager
+Unmanaged Neovim state such as `~/.local/share/nvim` is outside Home Manager
 generations and is not rolled back.
-
-## Git hygiene
-
-- Preserve existing staged, unstaged, and untracked work.
-- Do not stage or commit changes unless asked.
-- Inspect the working tree before editing.

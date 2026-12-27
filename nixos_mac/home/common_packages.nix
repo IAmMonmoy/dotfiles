@@ -44,7 +44,6 @@ with pkgs; [
   # IDEs
   zed-editor
   vscode
-  pycharm
 
   # cloud
   google-cloud-sdk

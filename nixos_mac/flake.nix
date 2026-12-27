@@ -2,9 +2,9 @@
   description = "Home Manager configuration for rajobraihan";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -24,12 +24,8 @@
         config = {
           allowUnfreePredicate = pkg:
             builtins.elem (lib.getName pkg) [
-              "pycharm"
               "vscode"
             ];
-          problems.handlers = {
-            jetbrains-jdk.broken = "warn";
-          };
         };
       };
 

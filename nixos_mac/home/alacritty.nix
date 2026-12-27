@@ -19,6 +19,9 @@
       terminal.shell = {
         program = "${pkgs.fish}/bin/fish";
       };
+      selection = {
+        save_to_clipboard = true;
+      };
     };
   };
 

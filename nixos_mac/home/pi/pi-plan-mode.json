@@ -2,6 +2,6 @@
   "autoSwitchModel": true,
   "planModel": {
     "provider": "vercel-ai-gateway",
-    "modelId": "moonshotai/kimi-k3.1-pro"
+    "modelId": "zai/glm-5.3"
   }
 }

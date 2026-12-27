@@ -155,10 +155,10 @@ It mirrors the OpenCode configuration:
   (declared in `home/pi/models.json` because Pi's bundled catalog does not
   include that checkpoint yet), and the model cycle enables all Vercel AI
   Gateway models (`vercel-ai-gateway/**`), including OpenCode's top-level model,
-  `alibaba/qwen3.5-flash`, and plan model, `moonshotai/kimi-k3.1-pro`.
+  `alibaba/qwen3.5-flash`, and plan model, `zai/glm-5.3`.
 - `npm:pi-plan-mode-autoswitch` provides OpenCode's plan-agent behavior with the
   `/plan` workflow (Shift+Tab, remapping Pi's thinking cycle to Ctrl+Alt+T) and
-  switches to `moonshotai/kimi-k3.1-pro` while planning.
+  switches to `zai/glm-5.3` while planning.
 - `npm:pi-web-access` provides web search, configured in
   `home/pi/web-search.json` to try Exa first and fall back to Tavily on
   transient, quota, network, and invalid-response errors, reading the existing
@@ -182,7 +182,7 @@ It mirrors the OpenCode and Pi configuration:
 - Vercel AI Gateway is the provider (`gateway`). The default model is
   `alibaba/qwen3.5-flash`. Agent profiles add OpenCode's build model,
   `deepseek/deepseek-v4.1-flash-1214` (`fx --profile build`), and plan model,
-  `moonshotai/kimi-k3.1-pro` (`fx --profile plan` or `/launch plan`). The plan
+  `zai/glm-5.3` (`fx --profile plan` or `/launch plan`). The plan
   profile is read-only, with only file-reading, search, web, and question tools
   plus a short plan-mode prompt.
 - Web search is built into AI Gateway (it searches with Exa), so fx does not
@@ -205,7 +205,7 @@ changes in this repository instead.
 
 ### macOS app signing
 
-VS Code and PyCharm retain their vendors' Developer ID signatures and notarization.
+VS Code retains its vendor's Developer ID signature and notarization.
 Alacritty and Zed are built by Nix from source and are only ad-hoc signed, so
 Gatekeeper and strict signature verification may reject them. This is a
 reproducibility/provenance tradeoff: the source is pinned by `flake.lock`, but

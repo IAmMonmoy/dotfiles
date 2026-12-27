@@ -21,7 +21,7 @@
       "model": "vercel/deepseek/deepseek-v4.1-flash-1214"
     },
     "plan": {
-      "model": "vercel/moonshotai/kimi-k3.1-pro"
+      "model": "vercel/zai/glm-5.3"
     }
   }
 }
